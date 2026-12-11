@@ -1,34 +1,46 @@
 package com.introsoftware.model;
+
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class Order {
-    
-private String id;
-private List<Article> articles;
 
-public Order() {
-}
+    private String id;
+    private List<Article> articles;
 
-public Order(String id, List<Article> articles) {
-this.id = id;
-this.articles = articles;
-}
+    public Order() {
+    }
 
-public String getId() {
-return id;
-}
+    public Order(
+            String id,
+            List<Article> articles
+    ) {
+        this.id = id;
+        this.articles = articles;
+    }
 
-public void setId(String id) {
-this.id = id;
-}
+    public String getId() {
+        return id;
+    }
 
-public List<Article> getArticles() {
-return articles;
-}
+    public void setId(String id) {
+        this.id = id;
+    }
 
-public void setArticles(List<Article> articles) {
-this.articles = articles;
-}
-  public double getGrossTotal() {
+    public List<Article> getArticles() {
+        return articles;
+    }
+
+    public void setArticles(
+            List<Article> articles
+    ) {
+        this.articles = articles;
+    }
+
+    @JsonIgnore
+    public double getGrossTotal() {
+
         double total = 0;
 
         for (Article article : articles) {
@@ -38,7 +50,9 @@ this.articles = articles;
         return total;
     }
 
+    @JsonIgnore
     public double getDiscountedTotal() {
+
         double total = 0;
 
         for (Article article : articles) {
@@ -50,6 +64,7 @@ this.articles = articles;
 
     @Override
     public String toString() {
+
         return "Order{" +
                 "id='" + id + '\'' +
                 ", articles=" + articles +

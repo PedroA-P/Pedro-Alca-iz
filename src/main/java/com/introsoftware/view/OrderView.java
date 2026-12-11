@@ -1,39 +1,130 @@
 package com.introsoftware.view;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.FlowLayout;
+import java.util.List;
+
+import javax.swing.DefaultListModel;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
 
 import com.introsoftware.model.Article;
 import com.introsoftware.model.Order;
 
 public class OrderView extends JFrame {
 
-    private JTextField searchField = new JTextField(10);
-    private JButton searchButton = new JButton("Search");
-    private JTextArea resultArea = new JTextArea(10, 40);
+    private JTextField searchField =
+            new JTextField(10);
+
+    private JButton searchButton =
+            new JButton("Search");
+
+    private JButton createButton =
+            new JButton("Create Order");
+
+    private JButton deleteButton =
+            new JButton("Delete Order");
+
+    private JTextArea resultArea =
+            new JTextArea(12, 45);
+
+    private DefaultListModel<String> orderListModel =
+            new DefaultListModel<>();
+
+    private JList<String> orderList =
+            new JList<>(orderListModel);
 
     public OrderView() {
 
         setTitle("Order Management");
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(
+                JFrame.EXIT_ON_CLOSE
+        );
+
         setLayout(new FlowLayout());
 
-        // Texto "Order ID:"
-        add(new JLabel("Order ID:"));
+        // Icono de la aplicación
+        try {
 
-        // Campo donde escribimos O001, O002...
+            setIconImage(
+                    new ImageIcon(
+                            getClass()
+                                    .getResource("/app.png")
+                    ).getImage()
+            );
+
+        } catch (Exception e) {
+
+            System.out.println(
+                    "App icon not found."
+            );
+        }
+
+        // Lista de IDs disponibles
+        add(
+                new JLabel(
+                        "Available orders:"
+                )
+        );
+
+        orderList.setVisibleRowCount(6);
+
+        add(
+                new JScrollPane(orderList)
+        );
+
+        // Buscador
+        add(
+                new JLabel("Order ID:")
+        );
+
         add(searchField);
 
-        // Botón Search
         add(searchButton);
 
-        // Área donde aparecerá el resultado
+        // Crear y borrar
+        add(createButton);
+
+        add(deleteButton);
+
+        // Información del pedido
         resultArea.setEditable(false);
-        add(new JScrollPane(resultArea));
+
+        add(
+                new JScrollPane(resultArea)
+        );
+
+        /*
+         * Si seleccionamos un ID de la lista,
+         * lo ponemos automáticamente en el buscador.
+         */
+        orderList.addListSelectionListener(
+                e -> {
+
+                    if (!e.getValueIsAdjusting()) {
+
+                        String selected =
+                                orderList
+                                        .getSelectedValue();
+
+                        if (selected != null) {
+                            searchField
+                                    .setText(selected);
+                        }
+                    }
+                }
+        );
 
         pack();
+
         setLocationRelativeTo(null);
+
         setVisible(true);
     }
 
@@ -45,43 +136,164 @@ public class OrderView extends JFrame {
         return searchButton;
     }
 
-    public void displayOrder(Order order, double rate) {
+    public JButton getCreateButton() {
+        return createButton;
+    }
 
-        StringBuilder result = new StringBuilder();
+    public JButton getDeleteButton() {
+        return deleteButton;
+    }
+
+    /*
+     * Actualizar la lista de IDs.
+     */
+    public void displayOrderIds(
+            List<Order> orders
+    ) {
+
+        orderListModel.clear();
+
+        for (Order order : orders) {
+            orderListModel.addElement(
+                    order.getId()
+            );
+        }
+    }
+
+    /*
+     * Mostrar un pedido.
+     */
+    public void displayOrder(
+            Order order,
+            double rate
+    ) {
+
+        StringBuilder result =
+                new StringBuilder();
 
         result.append("Order ")
               .append(order.getId())
               .append(":\n\n");
 
-        for (Article article : order.getArticles()) {
+        for (Article article :
+                order.getArticles()) {
 
-            result.append(article.getNombre())
-                  .append(" x")
-                  .append(article.getCantidad())
-                  .append(" @ ")
-                  .append(article.getPrecio())
-                  .append("€")
-                  .append(" (discount ")
-                  .append(article.getDescuento())
-                  .append("%)")
-                  .append(" = ")
-                  .append(article.getDiscountedAmount())
-                  .append("€")
+            result.append(
+                    article.getNombre()
+            );
+
+            result.append(" x")
+                  .append(
+                          article.getCantidad()
+                  );
+
+            result.append(" @ ")
+                  .append(
+                          String.format(
+                                  "%.2f",
+                                  article.getPrecio()
+                          )
+                  )
+                  .append(" €");
+
+            result.append(" (discount ")
+                  .append(
+                          String.format(
+                                  "%.2f",
+                                  article.getDescuento()
+                          )
+                  )
+                  .append("%)");
+
+            result.append(" = ")
+                  .append(
+                          String.format(
+                                  "%.2f",
+                                  article
+                                          .getDiscountedAmount()
+                          )
+                  )
+                  .append(" €")
                   .append("\n");
         }
 
-        result.append("\nGross total: ")
-              .append(order.getGrossTotal())
-              .append("€");
+        double grossTotal =
+                order.getGrossTotal();
 
-        result.append("\nDiscounted total: ")
-              .append(order.getDiscountedTotal())
-              .append("€");
+        double discountedTotal =
+                order.getDiscountedTotal();
 
-        resultArea.setText(result.toString());
+        double grossTotalUsd =
+                grossTotal * rate;
+
+        double discountedTotalUsd =
+                discountedTotal * rate;
+
+        result.append("\n");
+
+        result.append(
+                "Gross total (EUR): "
+        )
+        .append(
+                String.format(
+                        "%.2f",
+                        grossTotal
+                )
+        )
+        .append(" €\n");
+
+        result.append(
+                "Discounted total (EUR): "
+        )
+        .append(
+                String.format(
+                        "%.2f",
+                        discountedTotal
+                )
+        )
+        .append(" €\n");
+
+        result.append(
+                "Gross total (USD): "
+        )
+        .append(
+                String.format(
+                        "%.2f",
+                        grossTotalUsd
+                )
+        )
+        .append(" $\n");
+
+        result.append(
+                "Discounted total (USD): "
+        )
+        .append(
+                String.format(
+                        "%.2f",
+                        discountedTotalUsd
+                )
+        )
+        .append(" $\n");
+
+        result.append(
+                "EUR/USD rate: "
+        )
+        .append(
+                String.format(
+                        "%.4f",
+                        rate
+                )
+        );
+
+        resultArea.setText(
+                result.toString()
+        );
     }
 
-    public void displayMessage(String message) {
+    public void displayMessage(
+            String message
+    ) {
+
         resultArea.setText(message);
     }
 }
